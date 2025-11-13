@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlightGuardian AI | Predictive Aviation Safety</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #34a853;
+            --warning: #f9ab00;
+            --danger: #ea4335;
+            --safe: #00c853;
+            --ai-blue: #4285f4;
+            --light: #f8f9fa;
+            --dark: #202124;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --card-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--ai-blue);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .ai-text {
+            color: var(--ai-blue);
+        }
+
+        .tagline {
+            color: var(--ai-blue);
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+
+        .innovation-badge {
+            background: var(--ai-blue);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .main-column, .sidebar-column {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid var(--card-border);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: var(--ai-blue);
+        }
+
+        .anomaly-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .anomaly-card {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--warning);
+        }
+
+        .anomaly-card.critical {
+            border-left-color: var(--danger);
+            background: rgba(234, 67, 53, 0.1);
+        }
+
+        .anomaly-card.warning {
+            border-left-color: var(--warning);
+            background: rgba(249, 171, 0, 0.1);
+        }
+
+        .anomaly-card.resolved {
+            border-left-color: var(--safe);
+            background: rgba(0, 200, 83, 0.1);
+        }
+
+        .anomaly-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .anomaly-flight {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .anomaly-type {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: var(--warning);
+            color: white;
+        }
+
+        .anomaly-type.critical {
+            background: var(--danger);
+        }
+
+        .anomaly-type.warning {
+            background: var(--warning);
+        }
+
+        .anomaly-type.resolved {
+            background: var(--safe);
+        }
+
+        .anomaly-desc {
+            margin: 10px 0;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .anomaly-data {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .anomaly-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .system-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .system-card {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .system-card.active {
+            background: rgba(0, 200, 83, 0.1);
+            border: 1px solid var(--safe);
+        }
+
+        .system-card.offline {
+            background: rgba(128, 128, 128, 0.1);
+            opacity: 0.5;
+        }
+
+        .system-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--ai-blue);
+        }
+
+        .system-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .system-status {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .family-messages {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .message {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .family-actions {
+            margin-top: 15px;
+        }
+
+        .prediction-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+
+        .metric-icon {
+            color: var(--ai-blue);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .metric .fa-clock { color: var(--safe); }
+        .metric .fa-plane { color: var(--warning); }
+        .metric .fa-shield-alt { color: var(--primary); }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .protocol-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-safe {
+            background: var(--safe);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--ai-blue);
+            color: var(--ai-blue);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-column, .sidebar-column {
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .anomaly-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .system-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .prediction-metrics {
+                grid-template-columns: 1fr;
+            }
+            
+            .anomaly-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .system-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <div>
+                    <h1>FlightGuardian <span class="ai-text">AI</span></h1>
+                    <div class="tagline">Predictive Aviation Safety System</div>
+                </div>
+            </div>
+            <div class="innovation-badge">
+                <i class="fas fa-brain"></i> AI-Powered Anomaly Detection
+            </div>
+        </header>
+        
+        <div class="dashboard">
+            <div class="main-column">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-exclamation-triangle"></i> AI Anomaly Detection</h2>
+                        <div class="btn btn-outline">
+                            <i class="fas fa-sync"></i> Live Monitoring
+                        </div>
+                    </div>
+                    
+                    <div class="anomaly-grid">
+                        <div class="anomaly-card critical">
+                            <div class="anomaly-header">
+                                <div class="anomaly-flight">MH502 • Kuala Lumpur to Beijing</div>
+                                <span class="anomaly-type critical">CRITICAL</span>
+                            </div>
+                            <div class="anomaly-desc">
+                                Multiple system correlation failure: ADS-B signal lost while ACARS shows normal parameters
+                            </div>
+                            <div class="anomaly-data">
+                                <span><i class="fas fa-clock"></i> 2 min ago</span>
+                                <span><i class="fas fa-map-marker-alt"></i> South China Sea</span>
+                            </div>
+                            <div class="anomaly-actions">
+                                <button class="btn btn-danger emergency-protocol-btn">
+                                    <i class="fas fa-satellite-dish"></i> Activate Emergency Protocol
+                                </button>
+                                <button class="btn btn-primary contact-aircraft-btn">
+                                    <i class="fas fa-comments"></i> Contact Aircraft
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="anomaly-card warning">
+                            <div class="anomaly-header">
+                                <div class="anomaly-flight">SQ321 • Singapore to Sydney</div>
+                                <span class="anomaly-type warning">WARNING</span>
+                            </div>
+                            <div class="anomaly-desc">
+                                Unusual altitude deviation pattern detected - possible weather avoidance
+                            </div>
+                            <div class="anomaly-data">
+                                <span><i class="fas fa-clock"></i> 8 min ago</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Indonesian Airspace</span>
+                            </div>
+                        </div>
+                        
+                        <div class="anomaly-card resolved">
+                            <div class="anomaly-header">
+                                <div class="anomaly-flight">UA89 • San Francisco to Tokyo</div>
+                                <span class="anomaly-type resolved">RESOLVED</span>
+                            </div>
+                            <div class="anomaly-desc">
+                                Temporary communication loss - satellite backup activated successfully
+                            </div>
+                            <div class="anomaly-data">
+                                <span><i class="fas fa-clock"></i> 15 min ago</span>
+                                <span><i class="fas fa-check-circle"></i> Auto-resolved</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-network-wired"></i> Multi-System Integration</h2>
+                        <div class="btn btn-safe">
+                            <i class="fas fa-check-circle"></i> All Systems Integrated
+                        </div>
+                    </div>
+                    
+                    <div class="system-grid">
+                        <div class="system-card active" data-system="adsb">
+                            <i class="fas fa-satellite system-icon"></i>
+                            <div class="system-name">ADS-B</div>
+                            <div class="system-status">Live Tracking</div>
+                        </div>
+                        <div class="system-card active" data-system="acars">
+                            <i class="fas fa-broadcast-tower system-icon"></i>
+                            <div class="system-name">ACARS</div>
+                            <div class="system-status">Data Link</div>
+                        </div>
+                        <div class="system-card active" data-system="radar">
+                            <i class="fas fa-radar system-icon"></i>
+                            <div class="system-name">Primary Radar</div>
+                            <div class="system-status">Secondary Tracking</div>
+                        </div>
+                        <div class="system-card active" data-system="satellite">
+                            <i class="fas fa-cloud system-icon"></i>
+                            <div class="system-name">Satellite Comms</div>
+                            <div class="system-status">Backup System</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-column">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-users"></i> Family Portal</h2>
+                        <div class="btn btn-outline">
+                            <i class="fas fa-comment-medical"></i> Secure
+                        </div>
+                    </div>
+                    
+                    <div class="family-messages" id="familyMessages">
+                        <div class="message">
+                            <div class="message-time">14:32 • Automated Update</div>
+                            <div>Flight MH502 is currently experiencing temporary communication issues. All systems indicate normal operations. Next update in 15 minutes.</div>
+                        </div>
+                        <div class="message">
+                            <div class="message-time">14:15 • Family Query</div>
+                            <div>Response to Zhang Wei: "The aircraft is on course and all safety parameters are normal. We'll notify you of any changes."</div>
+                        </div>
+                        <div class="message">
+                            <div class="message-time">13:45 • Automated Update</div>
+                            <div>Flight MH502 departed on schedule. Expected arrival: 06:30 local time.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="family-actions">
+                        <button class="btn btn-primary send-update-btn" style="width: 100%;">
+                            <i class="fas fa-plus"></i> Send Family Update
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-chart-line"></i> Predictive Analytics</h2>
+                    </div>
+                    
+                    <div class="prediction-metrics">
+                        <div class="metric">
+                            <i class="fas fa-brain metric-icon"></i>
+                            <div class="metric-value">94%</div>
+                            <div class="metric-label">Anomaly Prediction Accuracy</div>
+                        </div>
+                        <div class="metric">
+                            <i class="fas fa-clock metric-icon"></i>
+                            <div class="metric-value">4.2s</div>
+                            <div class="metric-label">Avg. Response Time</div>
+                        </div>
+                        <div class="metric">
+                            <i class="fas fa-plane metric-icon"></i>
+                            <div class="metric-value">287</div>
+                            <div class="metric-label">Flights Monitored</div>
+                        </div>
+                        <div class="metric">
+                            <i class="fas fa-shield-alt metric-icon"></i>
+                            <div class="metric-value">99.8%</div>
+                            <div class="metric-label">System Uptime</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-life-ring"></i> Emergency Protocols</h2>
+                    </div>
+                    
+                    <div class="protocol-actions">
+                        <button class="btn btn-outline protocol-btn" data-protocol="satellite">
+                            <i class="fas fa-satellite"></i> Activate Satellite Tracking
+                        </button>
+                        <button class="btn btn-outline protocol-btn" data-protocol="emergency">
+                            <i class="fas fa-user-shield"></i> Notify Emergency Services
+                        </button>
+                        <button class="btn btn-outline protocol-btn" data-protocol="family">
+                            <i class="fas fa-comment"></i> Initiate Family Communication
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript embedded directly in the HTML
+        class FlightGuardianApp {
+            constructor() {
+                this.init();
+            }
+
+            init() {
+                console.log('FlightGuardian AI System Initializing...');
+                this.setupEventListeners();
+                this.startMonitoring();
+                this.displayStartupMessage();
+            }
+
+            setupEventListeners() {
+                document.querySelectorAll('.emergency-protocol-btn').forEach(btn => {
+                    btn.addEventListener('click', () => this.activateEmergencyProtocol());
+                });
+
+                document.querySelectorAll('.contact-aircraft-btn').forEach(btn => {
+                    btn.addEventListener('click', () => this.contactAircraft());
+                });
+
+                document.querySelectorAll('.protocol-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const protocol = e.target.closest('.protocol-btn').dataset.protocol;
+                        this.activateProtocol(protocol);
+                    });
+                });
+
+                document.querySelector('.send-update-btn').addEventListener('click', () => {
+                    this.sendFamilyUpdate();
+                });
+
+                document.querySelectorAll('.system-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        this.toggleSystemStatus(e.currentTarget);
+                    });
+                });
+            }
+
+            startMonitoring() {
+                setInterval(() => {
+                    this.updateAnomalyDetection();
+                }, 5000);
+
+                setInterval(() => {
+                    this.simulateSystemChanges();
+                }, 10000);
+
+                setInterval(() => {
+                    this.updateMetrics();
+                }, 15000);
+            }
+
+            updateAnomalyDetection() {
+                const anomalies = document.querySelectorAll('.anomaly-card:not(.resolved)');
+                
+                anomalies.forEach(card => {
+                    if (Math.random() > 0.7 && !card.classList.contains('pulse')) {
+                        card.classList.add('pulse');
+                        setTimeout(() => {
+                            card.classList.remove('pulse');
+                        }, 2000);
+                    }
+                });
+            }
+
+            simulateSystemChanges() {
+                const systems = document.querySelectorAll('.system-card');
+                systems.forEach(system => {
+                    if (Math.random() > 0.8) {
+                        const isActive = system.classList.contains('active');
+                        system.classList.toggle('active');
+                        system.classList.toggle('offline');
+                        
+                        const systemName = system.querySelector('.system-name').textContent;
+                        const newStatus = isActive ? 'offline' : 'active';
+                        
+                        this.showNotification(`System ${systemName} is now ${newStatus}`, 
+                                           isActive ? 'warning' : 'safe');
+                    }
+                });
+            }
+
+            updateMetrics() {
+                const metrics = document.querySelectorAll('.metric-value');
+                metrics.forEach(metric => {
+                    const currentValue = parseFloat(metric.textContent);
+                    if (!isNaN(currentValue)) {
+                        const change = (Math.random() - 0.5) * 2;
+                        let newValue = currentValue + change;
+                        
+                        if (metric.textContent.includes('%')) {
+                            newValue = Math.max(90, Math.min(99.9, newValue));
+                            metric.textContent = newValue.toFixed(1) + '%';
+                        } else if (metric.textContent.includes('s')) {
+                            newValue = Math.max(3.5, Math.min(5.5, newValue));
+                            metric.textContent = newValue.toFixed(1) + 's';
+                        } else if (parseInt(metric.textContent) > 100) {
+                            newValue = Math.max(280, Math.min(295, newValue));
+                            metric.textContent = Math.round(newValue);
+                        }
+                    }
+                });
+            }
+
+            activateEmergencyProtocol() {
+                this.showNotification('EMERGENCY PROTOCOL ACTIVATED: All systems engaged. Authorities notified.', 'danger');
+                
+                document.querySelectorAll('.system-card').forEach(card => {
+                    card.classList.add('pulse');
+                    setTimeout(() => card.classList.remove('pulse'), 3000);
+                });
+
+                this.addFamilyMessage('Emergency protocol activated. Monitoring situation closely.', 'emergency');
+            }
+
+            contactAircraft() {
+                this.showNotification('Attempting to establish contact with aircraft via all available channels...', 'primary');
+                
+                setTimeout(() => {
+                    if (Math.random() > 0.3) {
+                        this.showNotification('Contact established via satellite backup system.', 'safe');
+                        this.addFamilyMessage('Contact with aircraft established. All systems nominal.', 'update');
+                    } else {
+                        this.showNotification('Unable to establish direct contact. Activating secondary protocols.', 'warning');
+                    }
+                }, 2000);
+            }
+
+            activateProtocol(protocol) {
+                const protocolNames = {
+                    satellite: 'Satellite Tracking',
+                    emergency: 'Emergency Services',
+                    family: 'Family Communication'
+                };
+
+                this.showNotification(`${protocolNames[protocol]} protocol activated`, 'primary');
+                
+                if (protocol === 'family') {
+                    this.addFamilyMessage('Family notification protocol initiated. Next of kin being contacted.', 'protocol');
+                }
+            }
+
+            sendFamilyUpdate() {
+                const messages = [
+                    "All systems operating normally. Flight on scheduled path.",
+                    "Minor weather systems ahead. No impact expected on flight path.",
+                    "Communication systems verified. Regular updates continuing.",
+                    "Aircraft performing optimally. All parameters within normal range."
+                ];
+                
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                this.addFamilyMessage(randomMessage, 'update');
+                this.showNotification('Family update sent successfully', 'safe');
+            }
+
+            addFamilyMessage(message, type = 'update') {
+                const familyMessages = document.getElementById('familyMessages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message';
+                
+                const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const typeLabel = type === 'emergency' ? 'Emergency Alert' : 
+                                 type === 'protocol' ? 'Protocol Update' : 'Automated Update';
+                
+                messageDiv.innerHTML = `
+                    <div class="message-time">${timestamp} • ${typeLabel}</div>
+                    <div>${message}</div>
+                `;
+                
+                familyMessages.insertBefore(messageDiv, familyMessages.firstChild);
+                
+                if (familyMessages.children.length > 5) {
+                    familyMessages.removeChild(familyMessages.lastChild);
+                }
+            }
+
+            toggleSystemStatus(systemCard) {
+                const isActive = systemCard.classList.contains('active');
+                systemCard.classList.toggle('active');
+                systemCard.classList.toggle('offline');
+                
+                const systemName = systemCard.querySelector('.system-name').textContent;
+                const newStatus = isActive ? 'offline' : 'active';
+                
+                this.showNotification(`System ${systemName} is now ${newStatus}`, 
+                                   isActive ? 'warning' : 'safe');
+            }
+
+            showNotification(message, type = 'primary') {
+                const notification = document.createElement('div');
+                notification.innerHTML = `
+                    <i class="fas fa-${this.getNotificationIcon(type)}"></i>
+                    <span>${message}</span>
+                    <button class="notification-close">&times;</button>
+                `;
+                
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${this.getNotificationColor(type)};
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 8px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    z-index: 1000;
+                    max-width: 400px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    animation: slideIn 0.3s ease;
+                `;
+                
+                notification.querySelector('.notification-close').addEventListener('click', () => {
+                    notification.remove();
+                });
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+
+            getNotificationIcon(type) {
+                const icons = {
+                    primary: 'info-circle',
+                    safe: 'check-circle',
+                    warning: 'exclamation-triangle',
+                    danger: 'exclamation-circle'
+                };
+                return icons[type] || 'info-circle';
+            }
+
+            getNotificationColor(type) {
+                const colors = {
+                    primary: '#1a73e8',
+                    safe: '#00c853',
+                    warning: '#f9ab00',
+                    danger: '#ea4335'
+                };
+                return colors[type] || '#1a73e8';
+            }
+
+            displayStartupMessage() {
+                setTimeout(() => {
+                    this.showNotification('FlightGuardian AI System Active - Monitoring 287 flights', 'safe');
+                }, 1000);
+            }
+        }
+
+        // Start the application when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new FlightGuardianApp();
+        });
+    </script>
+</body>
+</html>
